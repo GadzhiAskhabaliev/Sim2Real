@@ -1,11 +1,13 @@
-# Sim2Real — Soft Assembly (rope routing)
+# Sim2Real — Soft Assembly
 
-Work for Wanli Ma / PIRLab on soft-material assembly in simulation: policy baselines, rope stiffness sensitivity, a simple failure detector, and a retry loop.
+Response to Wanli Ma / PIRLab on the sim-to-real gap for soft-material assembly (precise motion, failure detection, retry).
+
+The write-up starts from **what works in the real world** and **which open methods we selected and why**. The rope-routing runs (ACT / π0, stiffness, detector, retry) are **extra measurements** on Zhang et al. `real2sim-eval`, so the note is not literature-only.
 
 **GitHub:** https://github.com/GadzhiAskhabaliev/Sim2Real  
-**Artifacts (tables, figures, trajectories, report):** https://huggingface.co/gadzhiaskhabaliev/Sim2real
+**Artifacts:** https://huggingface.co/gadzhiaskhabaliev/Sim2real  
 
-Author: Gadzhi Askhabaliev (Skoltech).
+Author: Gadzhi Askhabaliev (Skoltech). Full narrative: `report/Report_SimToReal_SoftAssembly.pdf`.
 
 ---
 
