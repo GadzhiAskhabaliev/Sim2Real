@@ -145,7 +145,6 @@ def fig_retry():
 
 def write_results_json():
     payload = {
-        "hardware": "NVIDIA Tesla V100 32GB",
         "n_episodes": 27,
         "baseline": {
             "ACT": {"k": 19, "n": 27, "rate": 0.704, "ci95": [0.515, 0.841]},

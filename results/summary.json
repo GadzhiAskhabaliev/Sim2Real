@@ -1,5 +1,4 @@
 {
-  "hardware": "NVIDIA Tesla V100 32GB",
   "n_episodes": 27,
   "baseline": {
     "ACT": {

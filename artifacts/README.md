@@ -5,17 +5,23 @@ tags:
   - sim-to-real
   - soft-body
   - failure-detection
+  - rope-routing
+pretty_name: Sim2Real Soft Assembly Artifacts
 ---
 
-# Sim2real artifacts
+# Sim2real — soft assembly artifacts
 
-Companion data for [GadzhiAskhabaliev/Sim2Real](https://github.com/GadzhiAskhabaliev/Sim2Real).
+Companion data for [github.com/GadzhiAskhabaliev/Sim2Real](https://github.com/GadzhiAskhabaliev/Sim2Real).
 
-Includes:
-- success flags for ACT / π0 baselines and ACT stiffness sweeps
-- failure-detector calibration and metrics
-- retry per-episode summaries
-- example camera frames and a small trajectory sample for offline checks
-- report PDF and figures (also in the GitHub repo)
+Includes success flags, detector calibration, retry summaries, example frames, a small trajectory sample, figures, and the report PDF.
 
-GPU used for the simulation runs: NVIDIA Tesla V100 32 GB.
+Offline check (no simulator):
+
+```bash
+git clone https://github.com/GadzhiAskhabaliev/Sim2Real.git
+cd Sim2Real
+pip install -r requirements.txt
+python scripts/smoke_test_offline.py
+```
+
+Upstream simulator: [Zhang et al. real2sim-eval](https://github.com/kywind/real2sim-eval) (arXiv:2511.04665).

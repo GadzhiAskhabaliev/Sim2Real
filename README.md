@@ -5,7 +5,7 @@ Work for Wanli Ma / PIRLab on soft-material assembly in simulation: policy basel
 **GitHub:** https://github.com/GadzhiAskhabaliev/Sim2Real  
 **Artifacts (tables, figures, trajectories, report):** https://huggingface.co/gadzhiaskhabaliev/Sim2real
 
-Author: Gadzhi Askhabaliev (Skoltech). Hardware used for the GPU runs: NVIDIA Tesla V100 32 GB.
+Author: Gadzhi Askhabaliev (Skoltech).
 
 ---
 
@@ -35,7 +35,7 @@ Details and wording: `report/Report_SimToReal_SoftAssembly.pdf`.
 
 ---
 
-## Offline check (no GPU)
+## Offline check
 
 ```bash
 cd Sim2Real
@@ -43,15 +43,15 @@ python3 -m pip install -r requirements.txt
 python3 scripts/smoke_test_offline.py
 ```
 
-This regenerates the four figures, runs the detector on two packaged ACT trajectories (success / failure episodes), and confirms `results/summary.json` exists.
+This regenerates the figures, runs the detector on two packaged ACT trajectories, and confirms `results/summary.json` exists. No simulator install needed.
 
 ---
 
-## Full simulation runs (GPU, optional)
+## Full simulation runs (optional)
 
-Needs the upstream `real2sim-eval` install, CUDA, and the paper’s rope assets / policy checkpoints (see their README and Hugging Face collection).
+Needs your own machine with the upstream `real2sim-eval` stack, CUDA, and the paper’s rope assets / policy checkpoints (see their README). Nothing here assumes access to a shared cluster.
 
-Rough outline of what was run:
+Rough outline of what was run for the reported numbers:
 
 1. ACT and π0 on the paper’s 27-condition grid.
 2. ACT again with PhysTwin spring scale 0.5× / 1.0× / 2.0×.
