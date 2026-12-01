@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Sim-to-Real Soft Assembly Report — Failure Detection and Retry</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 10.2pt;
+    line-height: 1.4;
+    color: #111;
+    max-width: 180mm;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 14pt;
+    font-weight: 700;
+    margin: 0 0 4pt 0;
+    line-height: 1.25;
+  }
+  .meta {
+    font-size: 9pt;
+    color: #333;
+    margin: 0 0 10pt 0;
+  }
+  .links {
+    font-size: 9pt;
+    margin: 0 0 12pt 0;
+    padding: 6pt 8pt;
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+  }
+  .links a { color: #0b4f8a; }
+  h2 {
+    font-size: 11.5pt;
+    margin: 13pt 0 5pt 0;
+    border-bottom: 1px solid #222;
+    padding-bottom: 2pt;
+  }
+  p { margin: 0 0 6pt 0; }
+  ul, ol { margin: 0 0 7pt 0; padding-left: 16pt; }
+  li { margin: 0 0 3pt 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin: 4pt 0 8pt 0;
+  }
+  th, td {
+    border: 1px solid #444;
+    padding: 4pt 5pt;
+    vertical-align: top;
+    text-align: left;
+  }
+  th { background: #f0f0f0; font-weight: 600; }
+  .note {
+    font-size: 9pt;
+    background: #f7f7f7;
+    border-left: 3px solid #333;
+    padding: 6pt 8pt;
+    margin: 6pt 0 10pt 0;
+  }
+  .small { font-size: 8.6pt; color: #333; }
+  .fig {
+    margin: 8pt 0 10pt 0;
+    text-align: center;
+  }
+  .fig img {
+    max-width: 92%;
+    max-height: 78mm;
+    height: auto;
+  }
+  .fig .cap {
+    font-size: 8.6pt;
+    color: #333;
+    margin-top: 3pt;
+    text-align: left;
+  }
+  h2, table, .note, .fig { break-inside: avoid; page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>Sim-to-Real Soft Assembly: Policy Evaluation, Failure Detection, and Retry</h1>
+<p class="meta">
+  Gadzhi Askhabaliev (Skoltech) &nbsp;·&nbsp; Prepared for Wanli Ma / PIRLab<br/>
+  Date: 1 December 2026 &nbsp;·&nbsp; GPU runs on one NVIDIA Tesla V100 (32&nbsp;GB)
+</p>
+<div class="links">
+  <strong>Code &amp; write-up:</strong>
+  <a href="https://github.com/GadzhiAskhabaliev/Sim2Real">github.com/GadzhiAskhabaliev/Sim2Real</a><br/>
+  <strong>Artifacts (results, figures, trajectories):</strong>
+  <a href="https://huggingface.co/gadzhiaskhabaliev/Sim2real">huggingface.co/gadzhiaskhabaliev/Sim2real</a>
+</div>
+
+<h2>1. What this report is about</h2>
+<p>
+  Soft objects (rope, cable, gasket) are hard for robots: small changes in stiffness or friction can turn a working insertion into a failure.
+  Industry systems usually combine vision for rough alignment with force or compliance control, and they retry when something goes wrong.
+  Learning-based policies often miss that second part: they keep repeating a bad motion.
+</p>
+<p>
+  This report evaluates an open soft-body simulator and released policies on a rope-through-clip task, then adds a simple failure detector and a retry loop.
+  The goal is a clear picture of where policies fail under material change, and whether early detection plus retry improves success.
+</p>
+
+<h2>2. Experimental setup</h2>
+<ul>
+  <li><strong>Code and assets:</strong> Zhang et al., Real-to-Sim Policy Evaluation with Gaussian Splatting Soft-Body Interactions (arXiv:2511.04665), repository <code>real2sim-eval</code>.</li>
+  <li><strong>Task:</strong> grasp a cotton rope and route it through a 3D-printed clip.</li>
+  <li><strong>Policies:</strong> pretrained Action Chunking Transformer (ACT) and π0 checkpoints released with the paper.</li>
+  <li><strong>Episodes:</strong> 27 randomized initial conditions (grid over object pose), same protocol as the paper.</li>
+  <li><strong>Success:</strong> official rope-seating check from the repository.</li>
+  <li><strong>Uncertainty:</strong> Wilson 95% confidence intervals on success rates.</li>
+  <li><strong>Hardware:</strong> NVIDIA Tesla V100, 32&nbsp;GB.</li>
+</ul>
+
+<div class="fig">
+  <img src="../figures/fig5_example_frames.png" alt="Example start and final frames"/>
+  <div class="cap">Figure 1. Side-camera examples from the ACT baseline (start vs final frame). Top: success. Middle/bottom: failures.</div>
+</div>
+
+<h2>3. Baseline: how often does each policy succeed?</h2>
+<table>
+  <tr>
+    <th>Policy</th>
+    <th>Successes / episodes</th>
+    <th>Success rate</th>
+    <th>95% confidence interval</th>
+  </tr>
+  <tr>
+    <td>ACT</td>
+    <td>19 / 27</td>
+    <td>70.4%</td>
+    <td>51.5% – 84.1%</td>
+  </tr>
+  <tr>
+    <td>π0</td>
+    <td>13 / 27</td>
+    <td>48.1%</td>
+    <td>30.7% – 66.0%</td>
+  </tr>
+</table>
+<div class="fig">
+  <img src="../figures/fig1_baseline_success.png" alt="Baseline success rates"/>
+  <div class="cap">Figure 2. Baseline success rates with Wilson 95% intervals.</div>
+</div>
+<p>
+  <strong>Interpretation:</strong> On this rope-routing setup, ACT is clearly more reliable than π0.
+  Both leave a large failure set (about 30% for ACT, about half for π0), which is the natural place for detection and recovery.
+</p>
+
+<h2>4. Material sensitivity: changing rope stiffness</h2>
+<p>
+  PhysTwin models the rope with spring-like parameters. We scaled that stiffness by 0.5×, 1.0× (default), and 2.0×, and re-ran ACT on the same 27 conditions.
+</p>
+<table>
+  <tr>
+    <th>Stiffness scale</th>
+    <th>Successes / episodes</th>
+    <th>Success rate</th>
+    <th>95% confidence interval</th>
+  </tr>
+  <tr>
+    <td>0.5× (softer)</td>
+    <td>20 / 27</td>
+    <td>74.1%</td>
+    <td>55.3% – 86.8%</td>
+  </tr>
+  <tr>
+    <td>1.0× (default)</td>
+    <td>19 / 27</td>
+    <td>70.4%</td>
+    <td>51.5% – 84.1%</td>
+  </tr>
+  <tr>
+    <td>2.0× (stiffer)</td>
+    <td>25 / 27</td>
+    <td>92.6%</td>
+    <td>76.6% – 97.9%</td>
+  </tr>
+</table>
+<div class="fig">
+  <img src="../figures/fig2_stiffness_sweep.png" alt="Stiffness sweep"/>
+  <div class="cap">Figure 3. ACT success versus rope stiffness scale.</div>
+</div>
+<p>
+  <strong>Interpretation:</strong> Softening the rope barely changes the outcome relative to the default.
+  Making the rope stiffer markedly improves seating in this simulator.
+  Material parameters are first-order for soft assembly, not a minor detail.
+</p>
+
+<h2>5. Failure detector</h2>
+<p>
+  Successful rollouts bring the gripper near the clip by roughly step 400.
+  Failed rollouts typically stay about 17–23&nbsp;cm away in the plane of the clip.
+  The detector uses that gap: after a warmup of 400 steps, if the end-effector stays farther than 13&nbsp;cm from the clip center for 45 consecutive steps, the attempt is marked as failed and stopped early.
+</p>
+<p>
+  Thresholds were chosen on ACT successes so that false alarms on good rollouts stay near zero, then checked on π0 and on the stiffness runs without retuning.
+</p>
+<table>
+  <tr>
+    <th>Dataset</th>
+    <th>True positive rate<br/><span class="small">share of real failures caught</span></th>
+    <th>True negative rate<br/><span class="small">share of successes left alone</span></th>
+    <th>Balanced accuracy</th>
+    <th>Mean detection step<br/><span class="small">on caught failures</span></th>
+  </tr>
+  <tr>
+    <td>ACT (used for calibration)</td>
+    <td>62.5%</td>
+    <td>100%</td>
+    <td>81%</td>
+    <td>444</td>
+  </tr>
+  <tr>
+    <td>π0 (same thresholds)</td>
+    <td>64.3%</td>
+    <td>100%</td>
+    <td>82%</td>
+    <td>464</td>
+  </tr>
+  <tr>
+    <td>ACT, stiffness 0.5×</td>
+    <td>42.9%</td>
+    <td>95%</td>
+    <td>69%</td>
+    <td>444</td>
+  </tr>
+  <tr>
+    <td>ACT, stiffness 2.0×</td>
+    <td>50%</td>
+    <td>92%</td>
+    <td>71%</td>
+    <td>444</td>
+  </tr>
+</table>
+<div class="fig">
+  <img src="../figures/fig3_detector_metrics.png" alt="Detector metrics"/>
+  <div class="cap">Figure 4. Detector true-positive and true-negative rates across evaluation sets.</div>
+</div>
+<p>
+  <strong>Interpretation:</strong> The detector is conservative: it almost never aborts a success on the calibration and π0 sets, and it catches roughly three in five clear failures early.
+  Some failures still finish the full episode without triggering (the gripper gets close enough to look “on track” but the rope never seats). That is acceptable for a first detector.
+</p>
+
+<h2>6. Retry experiment (final)</h2>
+<p>
+  For each of the 27 ACT episodes we allow up to three attempts.
+  If the detector fires, the episode is reset to the same random seed and the policy is run again.
+  If the detector does not fire, the attempt runs to the end and is scored with the official success check.
+</p>
+<table>
+  <tr>
+    <th>Metric</th>
+    <th>Result</th>
+  </tr>
+  <tr>
+    <td>Success on first attempt</td>
+    <td>19 / 27 (70.4%)</td>
+  </tr>
+  <tr>
+    <td>Success within three attempts</td>
+    <td>19 / 27 (70.4%)</td>
+  </tr>
+  <tr>
+    <td>Extra successes recovered by retry</td>
+    <td>0</td>
+  </tr>
+</table>
+<div class="fig">
+  <img src="../figures/fig4_retry.png" alt="Retry results"/>
+  <div class="cap">Figure 5. Retry does not improve ACT when the restart seed is identical.</div>
+</div>
+<p>
+  On episodes where the detector fired, all three attempts failed the same way (abort around step 445 each time).
+</p>
+<div class="note">
+  <strong>Interpretation:</strong> Detection works as designed, but retry does not improve ACT here.
+  ACT is effectively deterministic, and we restarted from the identical seed, so the robot repeats the same trajectory.
+  A useful next step is a small restart perturbation, or the same protocol on π0 (which is stochastic), so a second attempt can actually differ from the first.
+</div>
+
+<h2>7. Takeaways</h2>
+<ol>
+  <li>ACT outperforms π0 on this rope-routing evaluation (about 70% vs 48%).</li>
+  <li>Rope stiffness is a strong lever in simulation: 2× stiffness raised ACT success to about 93%.</li>
+  <li>A simple distance-to-clip detector can stop many hopeless attempts early without harming successes.</li>
+  <li>Retry alone, without changing the restart, does not help a deterministic policy — the recovery loop needs diversity (noise, new seed, or a stochastic policy).</li>
+</ol>
+
+<h2>8. Suggested next steps</h2>
+<ol>
+  <li>Retry with a light restart perturbation, and/or the same detector–retry loop on π0.</li>
+  <li>Optional: action-consistency detection (Sentinel-style) on π0 for comparison with the geometric detector.</li>
+  <li>Choose the target soft-assembly setting for a later real-robot stage (cable, gasket, or construction soft material).</li>
+</ol>
+
+<h2>9. References</h2>
+<ul class="small">
+  <li>Zhang et al., Real-to-Sim soft-body policy evaluation, arXiv:2511.04665 — https://real2sim-eval.github.io/</li>
+  <li>Agia et al., Sentinel (failure detection), CoRL 2024 — arXiv:2410.04640</li>
+  <li>Xu et al., FAIL-Detect, RSS 2025 — arXiv:2503.08558</li>
+  <li>This repository — https://github.com/GadzhiAskhabaliev/Sim2Real</li>
+  <li>Artifacts — https://huggingface.co/gadzhiaskhabaliev/Sim2real</li>
+</ul>
+
+</body>
+</html>

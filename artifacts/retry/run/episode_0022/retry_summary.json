@@ -1,0 +1,12 @@
+{
+  "episode_id": 22,
+  "attempts": [
+    {
+      "attempt": 0,
+      "fired": false,
+      "fire_step": null,
+      "steps": 900
+    }
+  ],
+  "final_attempt": 0
+}

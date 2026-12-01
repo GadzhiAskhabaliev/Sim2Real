@@ -1,0 +1,4 @@
+Policy	stiffness	Success Rate	CI (Wilson 95%)
+ACT	1.0x	70.4% (19/27)	[51.5%, 84.1%]
+ACT	0.5x	74.1% (20/27)	[55.3%, 86.8%]
+ACT	2.0x	92.6% (25/27)	[76.6%, 97.9%]

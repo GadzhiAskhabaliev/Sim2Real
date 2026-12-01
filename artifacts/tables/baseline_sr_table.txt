@@ -1,0 +1,3 @@
+Policy	Success Rate	CI (Wilson 95%)
+ACT	70.4% (19/27)	[51.5%, 84.1%] (Wilson 95%)
+pi0	48.1% (13/27)	[30.7%, 66.0%] (Wilson 95%)

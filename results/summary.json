@@ -1,0 +1,74 @@
+{
+  "hardware": "NVIDIA Tesla V100 32GB",
+  "n_episodes": 27,
+  "baseline": {
+    "ACT": {
+      "k": 19,
+      "n": 27,
+      "rate": 0.704,
+      "ci95": [
+        0.515,
+        0.841
+      ]
+    },
+    "pi0": {
+      "k": 13,
+      "n": 27,
+      "rate": 0.481,
+      "ci95": [
+        0.307,
+        0.66
+      ]
+    }
+  },
+  "stiffness_ACT": {
+    "0.5x": {
+      "k": 20,
+      "n": 27,
+      "rate": 0.741
+    },
+    "1.0x": {
+      "k": 19,
+      "n": 27,
+      "rate": 0.704
+    },
+    "2.0x": {
+      "k": 25,
+      "n": 27,
+      "rate": 0.926
+    }
+  },
+  "detector": {
+    "type": "clip_distance",
+    "params": {
+      "dist_thr": 0.13,
+      "min_steps": 400,
+      "consec": 45
+    },
+    "ACT_calib": {
+      "tpr": 0.625,
+      "tnr": 1.0,
+      "balanced_acc": 0.8125,
+      "mean_detect_step": 444
+    },
+    "pi0_transfer": {
+      "tpr": 0.643,
+      "tnr": 1.0,
+      "balanced_acc": 0.821
+    }
+  },
+  "retry_ACT": {
+    "SR_at_1": {
+      "k": 19,
+      "n": 27,
+      "rate": 0.704
+    },
+    "SR_at_most_3": {
+      "k": 19,
+      "n": 27,
+      "rate": 0.704
+    },
+    "recovered": 0,
+    "note": "Identical seed restart; ACT deterministic so retries match the first attempt."
+  }
+}

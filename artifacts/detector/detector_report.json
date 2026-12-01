@@ -1,0 +1,57 @@
+{
+  "act_calibrated": {
+    "tp": 5,
+    "fp": 0,
+    "tn": 19,
+    "fn": 3,
+    "tpr": 0.625,
+    "tnr": 1.0,
+    "balanced_acc": 0.8125,
+    "mean_detect_step_fail": 444.0,
+    "mean_detect_step_succ_fp": null,
+    "n_fail": 8,
+    "n_succ": 19,
+    "dist_thr": 0.13,
+    "min_steps": 400,
+    "consec": 45
+  },
+  "pi0": {
+    "tp": 9,
+    "fp": 0,
+    "tn": 13,
+    "fn": 5,
+    "tpr": 0.6428571428571429,
+    "tnr": 1.0,
+    "balanced_acc": 0.8214285714285714,
+    "mean_detect_step_fail": 463.55555555555554,
+    "mean_detect_step_succ_fp": null,
+    "n_fail": 14,
+    "n_succ": 13
+  },
+  "stiff0p5": {
+    "tp": 3,
+    "fp": 1,
+    "tn": 19,
+    "fn": 4,
+    "tpr": 0.42857142857142855,
+    "tnr": 0.95,
+    "balanced_acc": 0.6892857142857143,
+    "mean_detect_step_fail": 444.0,
+    "mean_detect_step_succ_fp": 444.0,
+    "n_fail": 7,
+    "n_succ": 20
+  },
+  "stiff2p0": {
+    "tp": 1,
+    "fp": 2,
+    "tn": 23,
+    "fn": 1,
+    "tpr": 0.5,
+    "tnr": 0.92,
+    "balanced_acc": 0.71,
+    "mean_detect_step_fail": 444.0,
+    "mean_detect_step_succ_fp": 444.0,
+    "n_fail": 2,
+    "n_succ": 25
+  }
+}
