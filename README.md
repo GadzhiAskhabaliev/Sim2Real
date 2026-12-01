@@ -20,7 +20,7 @@ Author: Gadzhi Askhabaliev (Skoltech). Full narrative: `report/Report_SimToReal_
 | `results/summary.json` | Numbers in one place |
 | `code/` | Failure detector and plotting |
 | `artifacts/` | Success flags, detector calibration, retry summaries, sample images and trajectories |
-| `scripts/smoke_test_offline.py` | Checks that plots + detector run on the packaged sample |
+| `code/smoke_test_offline.py` | Checks that plots + detector run on the packaged sample |
 
 The full physics stack is [Zhang et al. real2sim-eval](https://github.com/kywind/real2sim-eval) (Gaussian Splatting + PhysTwin). This repo does **not** vendor that codebase. It keeps the analysis layer, numbers, and figures so the report is checkable without re-downloading multi-GB assets.
 
@@ -42,7 +42,7 @@ Details and wording: `report/Report_SimToReal_SoftAssembly.pdf`.
 ```bash
 cd Sim2Real
 python3 -m pip install -r requirements.txt
-python3 scripts/smoke_test_offline.py
+python3 code/smoke_test_offline.py
 ```
 
 This regenerates the figures, runs the detector on two packaged ACT trajectories, and confirms `results/summary.json` exists. No simulator install needed.

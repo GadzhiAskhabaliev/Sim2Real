@@ -21,7 +21,7 @@ Offline check (no simulator):
 git clone https://github.com/GadzhiAskhabaliev/Sim2Real.git
 cd Sim2Real
 pip install -r requirements.txt
-python scripts/smoke_test_offline.py
+python code/smoke_test_offline.py
 ```
 
 Upstream simulator: [Zhang et al. real2sim-eval](https://github.com/kywind/real2sim-eval) (arXiv:2511.04665).
